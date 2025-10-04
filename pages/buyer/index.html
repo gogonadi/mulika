@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - Mulika Market</title>
+    <link rel="stylesheet" href="../../assets/css/buyer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            padding-top: var(--header-height);
+            background-color: var(--background-color);
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .welcome-banner p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .stat-icon.primary {
+            background-color: var(--primary-color);
+        }
+        
+        .stat-icon.success {
+            background-color: var(--success-color);
+        }
+        
+        .stat-icon.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .stat-icon.info {
+            background-color: var(--info-color);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .view-all-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+        
+        .featured-products {
+            margin-bottom: 3rem;
+        }
+        
+        .products-carousel {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .product-card {
+            background-color: var(--surface-color);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .product-image {
+            height: 200px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background-color: var(--success-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .product-actions-overlay {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover .product-actions-overlay {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .product-info {
+            padding: 1.25rem;
+        }
+        
+        .product-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .product-farmer {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .product-price-unit {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+        
+        .product-footer {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .recent-orders {
+            background-color: var(--surface-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+        
+        .order-item:hover {
+            background-color: var(--background-color);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .order-icon {
+            width: 3rem;
+            height: 3rem;
+            background-color: var(--background-color);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .order-details h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .order-details p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .order-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fef3c7;
+            color: var(--warning-color);
+        }
+        
+        .status-completed {
+            background-color: #d1fae5;
+            color: var(--success-color);
+        }
+        
+        .status-processing {
+            background-color: #dbeafe;
+            color: var(--info-color);
+        }
+        
+        .order-price {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .categories-section {
+            margin-bottom: 3rem;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .category-card {
+            background-color: var(--surface-color);
+            padding: 2rem 1.5rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .category-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .category-count {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .welcome-banner h1 {
+                font-size: 1.75rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .products-carousel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <a href="index.html" class="header-brand">Mulika Market</a>
+        
+        <nav class="header-nav">
+            <a href="index.html" class="nav-link active">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+            <a href="about.html" class="nav-link">
+                <i class="fas fa-info-circle"></i>
+                About
+            </a>
+            <a href="contact.html" class="nav-link">
+                <i class="fas fa-envelope"></i>
+                Contact
+            </a>
+            <a href="products.html" class="nav-link">
+                <i class="fas fa-store"></i>
+                Products
+            </a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="icon-btn wishlist-btn" onclick="window.location.href='wishlist.html'" title="Wishlist">
+                <i class="fas fa-heart"></i>
+                <span class="icon-badge wishlist-count">3</span>
+            </button>
+            
+            <button class="icon-btn cart-btn" id="cartBtn" title="Cart">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="icon-badge cart-badge">5</span>
+            </button>
+
+            <div class="profile-dropdown">
+                <button class="profile-trigger">
+                    <div class="profile-avatar">J</div>
+                </button>
+                <div class="profile-menu">
+                    <a href="profile.html" class="profile-menu-item">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                    <a href="orders.html" class="profile-menu-item">
+                        <i class="fas fa-shopping-bag"></i>
+                        My Orders
+                    </a>
+                    <a href="wishlist.html" class="profile-menu-item">
+                        <i class="fas fa-heart"></i>
+                        Wishlist
+                    </a>
+                    <a href="logout.html" class="profile-menu-item">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-modal-header">
+            <h3 class="cart-modal-title">Shopping Cart</h3>
+            <button class="cart-close">&times;</button>
+        </div>
+        <div class="cart-items">
+            <!-- Cart items will be loaded here -->
+            <div class="cart-item">
+                <div class="cart-item-details">
+                    <h4>Fresh Tomatoes</h4>
+                    <div class="cart-item-quantity">
+                        <button class="qty-btn">-</button>
+                        <input type="number" value="2" class="qty-input">
+                        <button class="qty-btn">+</button>
+                    </div>
+                    <p>2 x RWF 1,500</p>
+                </div>
+                <div class="cart-item-actions">
+                    <div class="cart-item-total">RWF 3,000</div>
+                    <button class="remove-btn" title="Remove">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="cart-item">
+                <div class="cart-item-details">
+                    <h4>Organic Carrots</h4>
+                    <div class="cart-item-quantity">
+                        <button class="qty-btn">-</button>
+                        <input type="number" value="3" class="qty-input">
+                        <button class="qty-btn">+</button>
+                    </div>
+                    <p>3 x RWF 2,000</p>
+                </div>
+                <div class="cart-item-actions">
+                    <div class="cart-item-total">RWF 6,000</div>
+                    <button class="remove-btn" title="Remove">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="cart-summary">
+            <div class="cart-total">Total: RWF <span id="cartTotal">9,000</span></div>
+            <button class="btn btn-primary" id="checkoutBtn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <h1>Welcome back, John! 👋</h1>
+            <p>Discover fresh products from local farmers</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                    <div class="stat-icon primary">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Pending Orders</div>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Wishlist Items</div>
+                    </div>
+                    <div class="stat-icon info">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-value">RWF 45K</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="categories-section">
+            <div class="section-header">
+                <h2 class="section-title">Browse by Category</h2>
+            </div>
+            <div class="categories-grid">
+                <div class="category-card">
+                    <div class="category-icon">🥬</div>
+                    <div class="category-name">Vegetables</div>
+                    <div class="category-count">45 products</div>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🍎</div>
+                    <div class="category-name">Fruits</div>
+                    <div class="category-count">32 products</div>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🌾</div>
+                    <div class="category-name">Grains</div>
+                    <div class="category-count">28 products</div>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🥛</div>
+                    <div class="category-name">Dairy</div>
+                    <div class="category-count">18 products</div>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🥚</div>
+                    <div class="category-name">Poultry</div>
+                    <div class="category-count">15 products</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Products -->
+        <div class="featured-products">
+            <div class="section-header">
+                <h2 class="section-title">Featured Products</h2>
+                <a href="products.html" class="view-all-link">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="products-carousel">
+                <!-- Product Card 1 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        🍅
+                        <span class="product-badge">Fresh</span>
+                        <div class="product-actions-overlay">
+                            <button class="action-btn" title="Add to Wishlist">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="action-btn" title="Quick View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Fresh Tomatoes</h3>
+                        <div class="product-farmer">
+                            <i class="fas fa-user"></i>
+                            <span>By John Farmer</span>
+                        </div>
+                        <div class="product-price">
+                            RWF 1,500
+                            <span class="product-price-unit">per kg</span>
+                        </div>
+                        <div class="product-footer">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        🥕
+                        <span class="product-badge">Organic</span>
+                        <div class="product-actions-overlay">
+                            <button class="action-btn" title="Add to Wishlist">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="action-btn" title="Quick View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Organic Carrots</h3>
+                        <div class="product-farmer">
+                            <i class="fas fa-user"></i>
+                            <span>By Mary Farm</span>
+                        </div>
+                        <div class="product-price">
+                            RWF 2,000
+                            <span class="product-price-unit">per kg</span>
+                        </div>
+                        <div class="product-footer">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        🥬
+                        <span class="product-badge">Fresh</span>
+                        <div class="product-actions-overlay">
+                            <button class="action-btn" title="Add to Wishlist">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="action-btn" title="Quick View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Fresh Cabbage</h3>
+                        <div class="product-farmer">
+                            <i class="fas fa-user"></i>
+                            <span>By Peter Agro</span>
+                        </div>
+                        <div class="product-price">
+                            RWF 800
+                            <span class="product-price-unit">per piece</span>
+                        </div>
+                        <div class="product-footer">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        🌽
+                        <div class="product-actions-overlay">
+                            <button class="action-btn" title="Add to Wishlist">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="action-btn" title="Quick View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Sweet Corn</h3>
+                        <div class="product-farmer">
+                            <i class="fas fa-user"></i>
+                            <span>By Sarah Fields</span>
+                        </div>
+                        <div class="product-price">
+                            RWF 1,200
+                            <span class="product-price-unit">per kg</span>
+                        </div>
+                        <div class="product-footer">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="recent-orders">
+            <div class="section-header">
+                <h2 class="section-title">Recent Orders</h2>
+                <a href="orders.html" class="view-all-link">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="orders-list">
+                <div class="order-item">
+                    <div class="order-info">
+                        <div class="order-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="order-details">
+                            <h4>Order #1234</h4>
+                            <p>3 items • Placed on Dec 15, 2024</p>
+                        </div>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-completed">Completed</span>
+                        <span class="order-price">RWF 12,500</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-info">
+                        <div class="order-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="order-details">
+                            <h4>Order #1233</h4>
+                            <p>5 items • Placed on Dec 14, 2024</p>
+                        </div>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-processing">Processing</span>
+                        <span class="order-price">RWF 18,000</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-info">
+                        <div class="order-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="order-details">
+                            <h4>Order #1232</h4>
+                            <p>2 items • Placed on Dec 12, 2024</p>
+                        </div>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-pending">Pending</span>
+                        <span class="order-price">RWF 8,500</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cart Modal Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartBtn = document.getElementById('cartBtn');
+            const cartModal = document.getElementById('cartModal');
+            const cartClose = document.querySelector('.cart-close');
+            
+            cartBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                cartModal.classList.toggle('show');
+            });
+            
+            cartClose.addEventListener('click', function() {
+                cartModal.classList.remove('show');
+            });
+            
+            // Close cart when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!cartModal.contains(e.target) && !cartBtn.contains(e.target)) {
+                    cartModal.classList.remove('show');
+                }
+            });
+            
+            // Profile dropdown toggle
+            const profileTrigger = document.querySelector('.profile-trigger');
+            const profileMenu = document.querySelector('.profile-menu');
+            
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileMenu.classList.toggle('show');
+            });
+            
+            // Close profile dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileTrigger.contains(e.target)) {
+                    profileMenu.classList.remove('show');
+                }
+            });
+            
+            // Quantity controls
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('.qty-input');
+                    const currentValue = parseInt(input.value);
+                    
+                    if (this.textContent === '+') {
+                        input.value = currentValue + 1;
+                    } else if (this.textContent === '-' && currentValue > 1) {
+                        input.value = currentValue - 1;
+                    }
+                });
+            });
+            
+            // Add to cart animation
+            document.querySelectorAll('.btn-primary').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> Added!';
+                    this.style.backgroundColor = 'var(--success-color)';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.backgroundColor = '';
+                    }, 1500);
+                    
+                    // Update cart badge
+                    const badge = document.querySelector('.cart-badge');
+                    badge.textContent = parseInt(badge.textContent) + 1;
+                    badge.classList.add('update');
+                    setTimeout(() => badge.classList.remove('update'), 300);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
